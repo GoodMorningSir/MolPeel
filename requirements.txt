@@ -1,0 +1,2 @@
+# Install MolPeel with its development tools from the repository root.
+.[dev]

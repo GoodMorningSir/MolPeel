@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "MolPeel"
+version = "0.1.0"
+description = "Receiver and simulator for decoding overlapping molecular transmissions from a single concentration trace."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Si Shen" }
+]
+keywords = ["molecular communication", "adaptive decoding", "simulation", "signal processing", "viterbi"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "matplotlib",
+  "numpy",
+  "pandas",
+  "pykalman",
+  "scikit-image",
+  "scikit-learn",
+  "scipy",
+]
+
+[tool.setuptools]
+include-package-data = false
+
+[project.optional-dependencies]
+dev = [
+  "build",
+  "sphinx",
+]
+
+[project.scripts]
+molpeel = "molpeel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["molpeel", "molpeel.*"]
+namespaces = false

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="654" viewBox="0 0 920 654" role="img" aria-labelledby="title desc">
+  <title id="title">MolPeel receiver architecture</title>
+  <desc id="desc">The four steps follow the README. ChannelModel_Tx generates waveforms that sum to one observation. SignalProcessor finds preamble peaks and StationaryProcessor estimates the timing for the first ChannelModel_Rx footprint. DynamicDecoder scores joint bit predictions. A persistent residual triggers channel discovery. A confirmed footprint lets the decoder replay overlapping bits. Removing the validation prefix, cropping to the coded length and applying viterbi_decode yields one payload per sender.</desc>
+  <style>
+    svg { fill: #203747; }
+    text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 30px; font-weight: 700; }
+    .step { font-size: 21px; font-weight: 700; }
+    .number { font-size: 16px; font-weight: 700; text-anchor: middle; fill: white; }
+    .module { font-size: 19px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .code, .inline { font-family: "IBM Plex Mono", Menlo, Consolas, monospace; }
+    .code { font-size: 16px; font-weight: 600; }
+    .inline { font-size: 15.5px; }
+    .edge { font-size: 15px; font-weight: 600; }
+  </style>
+  <defs>
+    <marker id="tip" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#526b75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="residual-tip" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#a95634" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="footprint-tip" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#196a68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="652" rx="19" fill="#fafbf9" stroke="#d9e2df"/>
+  <!-- Three pulse tails form a small mark beside the title. -->
+  <g fill="none" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+    <path d="M30 48 C36 48 36 27 43 27 S53 48 74 48" stroke="#317a91"/>
+    <path d="M38 48 C44 48 44 32 51 32 S61 48 76 48" stroke="#bb7442"/>
+    <path d="M46 48 C52 48 52 37 59 37 S66 48 78 48" stroke="#86649d"/>
+  </g>
+  <text class="title" x="94" y="51">MolPeel receiver architecture</text>
+
+  <g id="mixture">
+    <rect x="28" y="80" width="393" height="145" rx="13" fill="#fff" stroke="#d0dedc" stroke-width="1.5"/>
+    <circle cx="54" cy="109" r="14" fill="#217174"/>
+    <text class="number" x="54" y="115">1</text>
+    <text class="step" x="78" y="116">Build the mixture</text>
+    <text class="code" x="48" y="151" fill="#176464">ChannelModel_Tx.transmit()</text>
+    <text class="body" x="48" y="178">Frame and encode each sender's payload.</text>
+    <text class="body" x="48" y="202">Sum the waveforms in <tspan class="inline">yRxData</tspan>.</text>
+    <g fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M331 105 H343 L347 96 L351 106 H363 Q374 107 380 110 H400" stroke="#2e797e"/>
+      <path d="M331 113 H351 L356 104 L360 113 H372 Q377 113 380 110" stroke="#ac6840"/>
+      <path d="M331 121 H349 L354 116 L359 121 H363 Q372 121 380 110" stroke="#83609b"/>
+    </g>
+  </g>
+
+  <path d="M422 152 H475" stroke="#526b75" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+
+  <g id="acquisition">
+    <rect x="478" y="80" width="414" height="145" rx="13" fill="#fff" stroke="#cddce8" stroke-width="1.5"/>
+    <circle cx="504" cy="109" r="14" fill="#375f8b"/>
+    <text class="number" x="504" y="115">2</text>
+    <text class="step" x="528" y="116">Acquire the first channel</text>
+    <text class="body" x="498" y="151"><tspan class="inline">SignalProcessor</tspan> finds preamble peaks.</text>
+    <text class="body" x="498" y="177"><tspan class="inline">StationaryProcessor</tspan> estimates timing.</text>
+    <text class="body" x="498" y="203">Fit the first <tspan class="inline">ChannelModel_Rx</tspan> footprint.</text>
+    <g fill="none" stroke-linecap="round" aria-hidden="true">
+      <path d="M811 118 H869" stroke="#d4dee7" stroke-width="1.6"/>
+      <path d="M811 118 Q820 118 825 102 Q828 94 831 96 C837 98 837 115 867 118" stroke="#52779f" stroke-width="2"/>
+      <circle cx="831" cy="96" r="3" fill="#fff" stroke="#52779f" stroke-width="2"/>
+    </g>
+  </g>
+
+  <path d="M691 226 V263" stroke="#526b75" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+  <text class="edge" x="704" y="250" fill="#49646d">Trace + first footprint</text>
+
+  <g id="discovery-and-decoding">
+    <rect x="28" y="266" width="864" height="237" rx="14" fill="#f0f5f8" stroke="#c6d6df" stroke-width="1.5"/>
+    <circle cx="54" cy="297" r="14" fill="#625181"/>
+    <text class="number" x="54" y="303">3</text>
+    <text class="step" x="78" y="304">Discover the overlapping packets</text>
+    <text class="code" x="870" y="303" text-anchor="end" fill="#65517c">DynamicDecoder.decode()</text>
+
+    <rect x="48" y="323" width="287" height="159" rx="10" fill="#fff" stroke="#cedbe1"/>
+    <text class="module" x="64" y="352">Joint decoding</text>
+    <text class="code" x="64" y="379" fill="#3e6074">_estimate_bits()</text>
+    <text class="body" x="64" y="408">Try coding-compatible bit choices.</text>
+    <text class="body" x="64" y="431">Compare their summed prediction</text>
+    <text class="body" x="64" y="453">with the observed trace.</text>
+
+    <rect x="585" y="323" width="287" height="159" rx="10" fill="#fff" stroke="#cedbe1"/>
+    <text class="module" x="601" y="352">Channel discovery</text>
+    <text class="code" x="601" y="379" fill="#3e6074">_detect_new_signal()</text>
+    <text class="body" x="601" y="408">Rank candidate starts and intervals.</text>
+    <text class="body" x="601" y="431">Fit a footprint and check the</text>
+    <text class="body" x="601" y="453">preamble and verification bits.</text>
+
+    <text class="edge" x="460" y="353" text-anchor="middle" fill="#884225">Persistent residual</text>
+    <path d="M336 368 H583" stroke="#a95634" stroke-width="2.3" fill="none" marker-end="url(#residual-tip)"/>
+    <text class="edge" x="460" y="413" text-anchor="middle" fill="#176161">Confirmed footprint</text>
+    <path d="M584 428 H337" stroke="#196a68" stroke-width="2.3" fill="none" marker-end="url(#footprint-tip)"/>
+    <text class="body" x="460" y="453" text-anchor="middle">Replay affected bits</text>
+  </g>
+
+  <path d="M191 504 V541" stroke="#526b75" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+  <text class="edge" x="204" y="529" fill="#49646d">Framed coded streams</text>
+
+  <g id="payload">
+    <rect x="28" y="544" width="864" height="88" rx="13" fill="#fff" stroke="#dfd8cc" stroke-width="1.5"/>
+    <circle cx="54" cy="573" r="14" fill="#945634"/>
+    <text class="number" x="54" y="579">4</text>
+    <text class="step" x="78" y="580">Recover the payload</text>
+    <text class="code" x="870" y="579" text-anchor="end" fill="#894e2d">viterbi_decode()</text>
+    <text class="body" x="48" y="610">Remove the prefix, crop each stream to the expected coded length, and decode one payload per sender.</text>
+  </g>
+</svg>

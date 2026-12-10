@@ -1,0 +1,5 @@
+{
+  "trial_workers": 1,
+  "decoder_workers": 1,
+  "blas_threads": 1
+}
