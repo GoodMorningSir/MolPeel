@@ -1,9 +1,11 @@
 """Fast checks for trial accounting and resuming a public experiment."""
 
+import importlib
 import importlib.util
 import json
 from pathlib import Path
 import sqlite3
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -48,6 +50,37 @@ class ExperimentDriverTests(unittest.TestCase):
             args.seed = 9
             with self.assertRaisesRegex(ValueError, "Checkpoint differs"):
                 driver.execute(args, [case], server, out)
+
+
+    def test_original_grids_keep_the_native_case_and_trial_counts(self):
+        with patch.object(sys, "path", [str(EXPERIMENTS), *sys.path]):
+            launcher = load_script("original")
+        counts = {"E1": (1, 50), "E2": (18, 500), "E3": (6, 5),
+                  "E4": (2250, 50), "E5": (546, 200), "E6": (1, 1)}
+        for exp, expected in counts.items():
+            with self.subTest(experiment=exp):
+                module = importlib.import_module("benchmarks." + launcher.MODULES[exp])
+                cases, defaults, repetitions = launcher.conditions(exp, module)
+                self.assertEqual((len(defaults), repetitions), expected)
+                self.assertTrue(set(defaults) <= cases.keys())
+                if exp == "E1":
+                    self.assertEqual(defaults, ["four"])
+                if exp == "E2":
+                    self.assertEqual((cases["50-bits"], cases["2000-bits"]), (50, 2000))
+                if exp == "E4":
+                    self.assertEqual(cases["297-at-59dB"], (59, 297))
+
+    def test_original_preamble_subset_keeps_native_or_explicit_seed_range(self):
+        from benchmarks import preamble_sequence_benchmark as benchmark
+
+        with patch.object(benchmark, "write_header"), patch.object(benchmark, "append_row"), \
+                patch.object(benchmark, "summarize"), patch("builtins.print"), \
+                patch.object(benchmark, "run_one_case") as trial:
+            benchmark.main(cases=[("1010101", 2)], repetitions=2)
+            self.assertEqual([c.args[-1] for c in trial.call_args_list], [42300, 42301])
+            trial.reset_mock()
+            benchmark.main(cases=[("1010101", 2)], first_seed=7, repetitions=2)
+            self.assertEqual([c.args[-1] for c in trial.call_args_list], [7, 8])
 
 
 if __name__ == "__main__":

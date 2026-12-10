@@ -2,7 +2,31 @@
 
 [README home](../README.md) › [Documentation index](../README.md#docs-index) › [Run the six experiments](experiments/guide.md)
 
-A four-transmitter mixture is one trial. Running eight independent seeds at once starts eight trials. Each trial may also use workers to search candidate channels. These three numbers control different parts of a run.
+A four-transmitter mixture is one trial. Running eight independent seeds at once starts eight trials. Each trial may also use workers to search candidate channels. Both experiment launchers read the same server JSON. The original benchmark keeps its native outer loop. E1 and E5 parallelize trials, E4 parallelizes intervals for one SNR, and E2, E3 and E6 run the outer loop serially. The tutorial driver distributes independent case/seed pairs. [Experiment options](experiments/guide.md#command-line-parameters)
+
+## Check a run locally
+
+On a laptop, keep one outer worker, one decoder worker and one BLAS thread. Copy the shipped profile to `server-local.json` or use the flag equivalents below. These two commands inspect and run exactly one original E2 trial. Use a fresh output directory for the second command.
+
+```bash
+cp docs/experiments/server.json server-local.json
+python docs/experiments/original.py E2 --case 50-bits --seed 7 --trials 1 --server server-local.json --list
+python docs/experiments/original.py E2 --case 50-bits --seed 7 --trials 1 --workers 1 --decoder-workers 1 --blas-threads 1 --out results/e2-local
+```
+
+The preview should print `1 case × 1 trial = 1` and a worker budget of `1 × 1 × 1`. Open `results/e2-local/bit_length_analysis.csv` and check that the 50-bit row has `Total_Tests=1`. For a repeatable check on another machine, use the same seed, case and checkout. A missed transmitter is a possible decoding outcome. A traceback or a missing output file needs investigation.
+
+The shipped local profile contains these settings.
+
+```json
+{
+  "trial_workers": 1,
+  "decoder_workers": 1,
+  "blas_threads": 1
+}
+```
+
+Low concurrency reduces CPU and memory pressure. It still leaves every trial of a full sweep to compute. Original E2 schedules 9,000 trials, E4 schedules 112,500 and E5 schedules 109,200. Use one or two representative cases locally to verify installation, simulation, scoring and output. For a full sweep, measure the slower cases on the target server first and use completed trials per hour to estimate the required allocation. A one-seed run cannot establish behavior or runtime across the entire grid.
 
 ## Set a resource budget
 
@@ -35,6 +59,18 @@ Print a proposed launch without running an experiment:
 ```bash
 python docs/experiments/run.py E1 --server server-16.json --list
 ```
+
+## Run the original configuration on a server
+
+Preview an original sweep using the server profile above. The small example runs two E4 intervals at one SNR with two repetitions each (four trials). The full example launches all 112,500 trials. For a long allocation, select a group of cases per job and give each job a new output directory.
+
+```bash
+python docs/experiments/original.py E4 --case 17-at-29dB --case 21-at-29dB --trials 2 --server server-16.json --list
+python docs/experiments/original.py E4 --case 17-at-29dB --case 21-at-29dB --seed 7 --trials 2 --server server-16.json --out results/e4-server-small
+python docs/experiments/original.py E4 --server server-16.json --out results/e4-server-full
+```
+
+Use any of these commands as the Python line in the Slurm example below. Original scripts write their native CSV or diagnostic files and require a fresh output directory. SQLite checkpointing and the `--resume` examples below apply to the tutorial driver.
 
 ## Launch on Linux or Slurm
 

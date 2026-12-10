@@ -1,4 +1,13 @@
 include CITATION.cff main.py requirements.txt
+include benchmarks/__init__.py
+include benchmarks/multi_transmitter_scaling_benchmark.py
+include benchmarks/oracle_channel_estimation_diagnostic.py
+include benchmarks/payload_length_robustness_benchmark.py
+include benchmarks/preamble_sequence_benchmark.py
+include benchmarks/runtime.py
+include benchmarks/snr_interval_tradeoff_benchmark.py
+include benchmarks/tx2_parameter_sensitivity_benchmark.py
+include docs/experiments/original.py
 include docs/assets/communication-and-decoding.png
 include docs/assets/molpeel-logo.png
 include docs/assets/receiver-architecture.svg

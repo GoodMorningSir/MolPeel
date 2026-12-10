@@ -91,25 +91,26 @@ The API guide lists the input and output types at each step. The configuration g
 
 ### 🧪 Run an experiment
 
-Start with one condition and one seed. This command runs the two-transmitter case of E1 and writes the result to `results/e1-first/summary.csv`. Check `completed_trials` for the number of finished trials, then compare `decoded`, `incomplete`, and `missed` to see what the receiver recovered.
+Choose a benchmark below. To try the original payload-length experiment, first list its workload, then run just one 50-bit packet per sender with seed 7. The result is in `results/e2-first/bit_length_analysis.csv`. Omitting `--case`, `--seed` and `--trials` runs the original 18-length, 9,000-trial sweep. [Full and small runs for every experiment](docs/experiments/guide.md) · [Command-line parameters](docs/experiments/guide.md#command-line-parameters)
 
 ```bash
-python docs/experiments/run.py E1 --case two --seed 7 --trials 1 --out results/e1-first
+python docs/experiments/original.py E2 --list
+python docs/experiments/original.py E2 --case 50-bits --seed 7 --trials 1 --out results/e2-first
 ```
 
-- **E1 · Simultaneous transmitters.** Increase the number of senders from two to three to four while keeping the earlier senders' timing and gain fixed. Compare missed links and mean payload bit error rate across all active transmitters. [Run E1](docs/experiments/guide.md#e1-simultaneous-transmitters)
+- **E1 · Simultaneous transmitters.** Measure how many senders the receiver recovers and how accurately it decodes their packets. The original configuration uses four overlapping senders. Two- and three-sender runs use the same timing plan. [Run E1](docs/experiments/guide.md#e1-simultaneous-transmitters)
 
-- **E2 · Payload length.** Send 16-, 64-, 128-, and 256-bit payloads with the same two transmitters. Compare bit errors, incomplete packets, and decoding time as the packets grow longer. [Run E2](docs/experiments/guide.md#e2-payload-length)
+- **E2 · Payload length.** Send two overlapping packets at 18 payload lengths from 50 to 2,000 bits. Compare the fraction of runs that recover both channels and the accuracy of those runs. [Run E2](docs/experiments/guide.md#e2-payload-length)
 
-- **E3 · Shared preamble.** Give both transmitters the same seven-bit preamble and repeat with four different patterns. Compare how often the receiver discovers both channels and how accurately it decodes the packets it finds. [Run E3](docs/experiments/guide.md#e3-shared-preamble)
+- **E3 · Shared preamble.** Compare three seven-bit patterns with one and two transmitters. Inspect the per-transmitter accuracy to see which patterns help the receiver acquire overlapping signals. [Run E3](docs/experiments/guide.md#e3-shared-preamble)
 
-- **E4 · Signal-to-noise ratio and symbol interval.** Use one transmitter at 14 or 21 samples per coded symbol, each at 20 or 30 dB SNR. Compare the error rate and acquisition failures to see how symbol spacing affects decoding under noise. [Run E4](docs/experiments/guide.md#e4-snr-and-symbol-interval)
+- **E4 · SNR and symbol interval.** Sweep noise and symbol spacing for a single sender. Read packet loss alongside BER to see where successful decodes become rare. [Run E4](docs/experiments/guide.md#e4-snr-and-symbol-interval)
 
-- **E5 · Second-transmitter sensitivity.** Hold the first transmitter fixed and vary the second transmitter's start time, symbol interval, or amplitude one at a time. Compare each condition with the baseline on the same seeds to see when the second packet becomes difficult to recover. [Run E5](docs/experiments/guide.md#e5-second-transmitter-sensitivity)
+- **E5 · Second-transmitter sensitivity.** Hold the first sender fixed. Change the second sender’s timing or amplitude, then vary pairs of parameters together to see how they interact. [Run E5](docs/experiments/guide.md#e5-second-transmitter-sensitivity)
 
-- **E6 · Known-timing footprint diagnostic.** Give the estimator the true starts and symbol intervals for two or four transmitters. Compare each fitted footprint, before and after correction, with a clean single-release response to measure waveform error and peak displacement. [Run E6](docs/experiments/guide.md#e6-known-timing-footprint-diagnostic)
+- **E6 · Known-timing footprint diagnostic.** Give the estimator the timings of four transmitters. Inspect the fitted and clean responses side by side to see where the correction improves shape or peak alignment. [Run E6](docs/experiments/guide.md#e6-known-timing-footprint-diagnostic)
 
-For a longer sweep, set the number of parallel trials and decoder workers to match your CPU allocation. Each completed trial is saved with its seed, so an interrupted job can resume from the checkpoint. [Server configuration and resuming](docs/server.md)
+The smaller tutorial protocol has a separate runner, common BER summaries and per-trial checkpoints. For a local check, the default profile uses one worker and one numerical thread. Both launchers accept a separate CPU profile for full sweeps on a server. [Tutorial run and output](docs/experiments/guide.md#start-with-one-seed) · [Configure server workers](docs/server.md)
 
 <a name="readme-roadmap"></a>
 
@@ -145,7 +146,7 @@ For a first run, start with the transmitter examples. If you already have a conc
 
 - [Run the six experiments](docs/experiments/guide.md) — Find the question, conditions, and commands for each experiment, then look up the fields in the results.
   - Jump to [E1 sender count](docs/experiments/guide.md#e1-simultaneous-transmitters) · [E2 payload length](docs/experiments/guide.md#e2-payload-length) · [E3 shared preamble](docs/experiments/guide.md#e3-shared-preamble) · [E4 SNR and symbol interval](docs/experiments/guide.md#e4-snr-and-symbol-interval) · [E5 second-sender sensitivity](docs/experiments/guide.md#e5-second-transmitter-sensitivity) · [E6 footprint error](docs/experiments/guide.md#e6-known-timing-footprint-diagnostic).
-  - [Configure CPU workers and resume long experiments](docs/server.md) — Divide your CPU allocation among trials, decoder workers, and numerical-library threads. Launch a Linux or Slurm job and resume it from completed trials.
+  - [Configure CPU workers and resume long experiments](docs/server.md) — Divide your CPU allocation among trials, decoder workers, and numerical-library threads. Launch original benchmarks on Linux or Slurm and resume checkpointed tutorial runs.
 
 <a name="docs-reference"></a>
 

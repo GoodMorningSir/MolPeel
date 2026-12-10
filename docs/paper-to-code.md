@@ -47,7 +47,7 @@ Use the [multi-transmitter examples](quickstart.md) with `--verbose`. Different 
 
 The physical microfluidic acquisition in Section V supplies the context for the fitted simulator. The released channel shape is in [SimBase.py L97, ChannelModel](../molpeel/sim/SimBase.py#L97). The public experiments generate fresh mixtures from that model. The original measurement traces and historical trial records are maintained separately.
 
-To explore the Section VI questions about transmitter count, packet length, shared preambles and sensitivity, follow [E1–E5](experiments/guide.md). [E6](experiments/guide.md#e6-known-timing-footprint-diagnostic) isolates footprint error. Each experiment describes its inputs, fixed conditions and scoring rules so its results can be interpreted independently of the paper's measurement batches.
+To explore the Section VI questions about transmitter count, packet length, shared preambles and sensitivity, follow [E1–E5](experiments/guide.md). [E6](experiments/guide.md#e6-known-timing-footprint-diagnostic) isolates footprint error. The [original benchmark scripts](../benchmarks) supply the experimental grids and scoring. The [experiment guide](experiments/guide.md#command-line-parameters) distinguishes original runs from the smaller tutorial protocol and explains how to select cases and seeds.
 
 ## Citation
 

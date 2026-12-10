@@ -6,7 +6,9 @@ Three independent choices determine a run. The transmitters define the physical 
 
 ## Change a transmitter or experimental condition
 
-Copy [protocol.json](experiments/protocol.json) to a local file. The top-level `transmitters` list supplies the baseline inputs, in arrival order. An experiment takes the first `count` entries. An optional case-level `overrides` object changes one or more fields on a numbered transmitter. JSON uses string keys such as `"2"`.
+For an original benchmark, choose cases, seeds and repetitions with the [experiment command-line reference](experiments/guide.md#command-line-parameters). Its physical settings come from the linked Python benchmark.
+
+To change the **tutorial** protocol, copy [protocol.json](experiments/protocol.json) to a local file. The top-level `transmitters` list supplies the baseline inputs, in arrival order. An experiment takes the first `count` entries. An optional case-level `overrides` object changes one or more fields on a numbered transmitter. JSON uses string keys such as `"2"`.
 
 | Field | Type and unit | Example and effect |
 | --- | --- | --- |
@@ -17,7 +19,7 @@ Copy [protocol.json](experiments/protocol.json) to a local file. The top-level `
 | `preamble` | Binary string beginning with 1, or JSON null | `"1101001"` supplies the default triangular pattern explicitly. An explicit sequence is shared by all transmitters and the receiver. |
 | `generator_size` | Integer key into the released generator bank | 5 uses five generator polynomials. Their common width sets the constraint length. |
 | `lookahead` | Positive integer, extension depth | 3 explores three more input bits when discovery constructs coding-compatible continuations. More depth increases the joint search cost. |
-| `snr_db` | Finite number, dB, optional | In E4, 30 requests additive Gaussian noise with a signal/noise power ratio of 1000 over the complete clean trace. |
+| `snr_db` | Finite number, dB, optional | In tutorial E4, 30 requests additive Gaussian noise with a signal/noise power ratio of 1000 over the complete clean trace. |
 | `count` | Integer from 1 to 4 | 3 activates the first three entries in the public transmitter list. |
 | `name` | Unique string within an experiment | Select the case with `--case earlier-start`. |
 
