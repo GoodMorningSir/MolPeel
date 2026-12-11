@@ -1,9 +1,17 @@
-"""Benchmark decoding performance versus transmitter count.
+"""E6. Benchmark decoding performance versus transmitter count.
 
 This script launches the `molpeel.cli` entry point many times for different
 numbers of active transmitters, collects success and accuracy statistics, and
 writes summary and error-bar CSV outputs.
 """
+
+if __name__ == "__main__":
+    if __package__:
+        from .shared.catalog import run_numbered
+    else:
+        from shared.catalog import run_numbered
+
+    run_numbered("E6")
 
 import random
 import numpy as np
@@ -28,7 +36,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import molpeel
-from benchmarks.runtime import output_dir
+from benchmarks.shared.worker_runtime import output_dir
 from molpeel import cli
 import traceback
 
@@ -775,7 +783,3 @@ def main(seeds=None, counts=None, workers=MAX_WORKERS):
         if all_execution_times:
             writer.writerow([f"Overall average execution time: {overall_avg_time:.2f} ms, Overall standard deviation: {overall_std_time:.2f} ms"])
     write_errorbar_summary(transmitter_stats, max_tx=4)
-
-
-if __name__ == '__main__':
-    main()

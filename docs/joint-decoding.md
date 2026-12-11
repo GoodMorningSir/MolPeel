@@ -1,6 +1,6 @@
 # Follow discovery and joint decoding
 
-[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](../README.md#readme-receiver)
+[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](implementation.md#iii-receiver-overview)
 
 Generate the three-transmitter CSV from the [quick start](quickstart.md). The three streams start at different times and share a preamble. After the first acquisition the receiver holds one footprint. A later channel becomes visible when the already known channels leave a persistent discrepancy.
 
@@ -30,8 +30,8 @@ For the supplied three-way trace the last line is `1078 1225 (147,)`. Read that 
 
 At each decision the receiver forms coding-compatible continuations of the overlapping channels, synthesizes their summed responses, and compares the resulting error on the same window. It commits the target channel's chosen bit. Persistently unlikely errors trigger a search for another preamble. The search filters bit extensions, scores starts, ranks intervals, votes on footprints, and checks the validation prefix. A saved receiver state allows affected decisions to be replayed.
 
-`streams` contains **framed, coded strings in discovery order**. `channel.pred` is an amplitude array on the receiver clock. To obtain the information bits, remove the prefix, crop to the expected coded length and run Viterbi. [Payload extraction](receiver.md) · [Discovery scorers and rollback source](paper-to-code.md#iv-b-channel-discovery)
+`streams` contains **framed, coded strings in discovery order**. `channel.pred` is an amplitude array on the receiver clock. To obtain the information bits, remove the prefix, crop to the expected coded length and run Viterbi. [Payload extraction](receiver.md) · [Discovery scorers and rollback source](implementation.md#iv-b-channel-discovery)
 
 ---
 
-[Back to the receiver walkthrough](../README.md#readme-receiver) · [Documentation index](../README.md#docs-index) · [README home](../README.md)
+[Back to the receiver walkthrough](implementation.md#iii-receiver-overview) · [Documentation index](../README.md#docs-index) · [README home](../README.md)

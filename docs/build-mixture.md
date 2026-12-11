@@ -1,6 +1,6 @@
 # Build a mixed molecular signal
 
-[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](../README.md#readme-receiver)
+[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](implementation.md#iii-receiver-overview)
 
 This tutorial generates two packets independently and overlays their concentration traces on one sample grid. The [three- and four-transmitter examples](quickstart.md) use the same operation for each additional packet.
 
@@ -35,10 +35,10 @@ Each row printed is `16 113`. The default frame has 7 preamble bits and 6 verifi
 
 ## Change the overlap
 
-Move the second offset from 859 to 1050 and regenerate the CSV. The first packet occupies input samples `[56, 1638)`, so both offsets place the second start inside that packet. To measure the effect across multiple random payloads, use the tutorial driver’s baseline and later-start conditions in [experiment E5](experiments/guide.md#e5-second-transmitter-sensitivity).
+Move the second offset from 859 to 1050 and regenerate the CSV. The first packet occupies input samples `[56, 1638)`, so both offsets place the second start inside that packet. To measure the effect across multiple random payloads, use the tutorial driver’s baseline and later-start conditions in [experiment E13](experiments/guide.md#e13).
 
 `mixture.raw_data` holds the noiseless superposition. The first access to `mixture.yRxData` applies the configured simulation noise and caches the observation. Mix the raw transmitter outputs before reading the observed signal. To bring a sensor recording into the same pipeline, wrap that array using `yRxData(process_data=samples)`. [Trace tutorial](receiver.md)
 
 ---
 
-[Back to the receiver walkthrough](../README.md#readme-receiver) · [Documentation index](../README.md#docs-index) · [README home](../README.md)
+[Back to the receiver walkthrough](implementation.md#iii-receiver-overview) · [Documentation index](../README.md#docs-index) · [README home](../README.md)

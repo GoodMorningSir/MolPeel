@@ -1,6 +1,6 @@
 # Use MolPeel with a sampled trace
 
-[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](../README.md#readme-receiver)
+[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](implementation.md#iii-receiver-overview)
 
 The receiver accepts one uniformly sampled concentration series. It discovers channels in the mixture and estimates each channel’s timing and reconstructed signal. If you know the packet framing and payload lengths, you can also recover the information bits.
 
@@ -79,8 +79,8 @@ For the two-transmitter CSV, the window is `[798, 917)`. To inspect the larger c
 | An incomplete packet | Verify that `--payload-bits` excludes the prefix, coding overhead and termination bits. Check whether recording stopped before the last symbols arrived. |
 | Timing looks plausible but payload bits differ | Check the transmitter’s preamble, verification code, generator, and payload length. A decoder can find a channel before it has enough correct coded bits to recover the payload. |
 
-The [paper-to-code map](paper-to-code.md) points to the peak estimator, footprint model, discovery scorers, rollback logic and Viterbi implementation.
+The [design and source guide](implementation.md) points to the peak estimator, footprint model, discovery scorers, rollback logic and Viterbi implementation.
 
 ---
 
-[Back to the receiver walkthrough](../README.md#readme-receiver) · [Documentation index](../README.md#docs-index) · [README home](../README.md)
+[Back to the receiver walkthrough](implementation.md#iii-receiver-overview) · [Documentation index](../README.md#docs-index) · [README home](../README.md)

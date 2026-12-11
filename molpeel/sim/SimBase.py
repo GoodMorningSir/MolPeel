@@ -106,14 +106,15 @@ class ChannelModel:
     # MolPeel fitted channel shape.  The first coefficient is normalized
     # from the fitted 1410.0 value so the noiseless one-bit peak matches the
     # legacy [3, 0.025, 1.5, 1, 0, 0.1] channel amplitude.
-    default_betas=[
-        1407.0702462489753,
-        1.61603436,
-        5.9950037,
-        3.95781312,
-        0.0,
-        0.1,
-    ]
+    # default_betas=[
+    #     1407.0702462489753,
+    #     1.61603436,
+    #     5.9950037,
+    #     3.95781312,
+    #     0.0,
+    #     0.1,
+    # ]
+    default_betas=[3, 0.025, 1.5, 1, 0, 0.1]
     Tmax = 10
     mode = 'max'
 

@@ -1,8 +1,16 @@
-"""Benchmark BER versus SNR and symbol interval.
+"""E12. Benchmark BER versus SNR and symbol interval.
 
 This script sweeps noise levels and symbol intervals, estimates BER and packet
 loss, and writes per-configuration results to a CSV file.
 """
+
+if __name__ == "__main__":
+    if __package__:
+        from .shared.catalog import run_numbered
+    else:
+        from shared.catalog import run_numbered
+
+    run_numbered("E12")
 
 import sys
 from collections import defaultdict
@@ -18,7 +26,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from molpeel import *
 import molpeel
-from benchmarks.runtime import output_dir
+from benchmarks.shared.worker_runtime import output_dir
 import numpy as np
 import csv
 import time
@@ -188,8 +196,3 @@ def main(cases=None, repetitions=REPETITIONS, first_seed=None, workers=MAX_WORKE
                     raise RuntimeError(f'Failed to run SNR {noise}, interval {interval}') from exc
 
         print(f"SNR={noise} dB, packet_loss={best_e:.2%}, BER={best_p:.2%}, I={best_i}bits, maxR={maxR}bits/s, best_interval={best_interval}")
-
-
-
-if __name__ == "__main__":
-    main()

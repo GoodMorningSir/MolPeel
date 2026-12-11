@@ -1,10 +1,18 @@
-"""Sweep synchronization preamble sequences on small transmitter counts.
+"""E17 and E18. Sweep synchronization preamble sequences on small transmitter counts.
 
 The default configuration intentionally stays light: three 7-bit preambles,
 one and two transmitters, five seeds per case.  Increase
 ``TRANSMITTER_COUNTS`` to include 3/4 only when a candidate preamble is already
 promising on the cheap cases.
 """
+
+if __name__ == "__main__":
+    if __package__:
+        from .shared.catalog import run_numbered
+    else:
+        from shared.catalog import run_numbered
+
+    run_numbered("E17")
 
 import csv
 import random
@@ -22,9 +30,9 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import molpeel
-from benchmarks.runtime import output_dir
+from benchmarks.shared.worker_runtime import output_dir
 from molpeel import cli
-from benchmarks.multi_transmitter_scaling_benchmark import (
+from benchmarks.E_06_discovery_and_runtime import (
     _DiscardOutput,
     random_bitstr,
     reset_runtime_ids,
@@ -44,7 +52,7 @@ AMPLITUDES = [1.0, 1.0, 1.0, 1.0]
 RESULT_CSV = output_dir(BASE_DIR) / "preamble_sequence_analysis.csv"
 
 
-def run_one_case(preamble_bits, transmitter_count, seed):
+def run_one_case(preamble_bits, transmitter_count, seed, *, require_full_discovery=False):
     """Run one preamble/transmitter-count/seed combination."""
     molpeel.Settings.PREAMBLE_BITS = preamble_bits
     generator = molpeel.Settings.GENERATOR_BANK[
@@ -76,7 +84,7 @@ def run_one_case(preamble_bits, transmitter_count, seed):
                 write_accuracy_csv=False,
             )
         elapsed_ms = (time.time() - start_time) * 1000.0
-        success = tx_count == transmitter_count
+        success = (len(chnl_pred_list) if require_full_discovery else tx_count) == transmitter_count
     except Exception as exc:
         elapsed_ms = None
         acc_rates = []
@@ -217,7 +225,3 @@ def main(cases=None, first_seed=None, repetitions=TIMES_PER_CASE):
 
     summarize(results)
     print(f"\nCSV written to: {RESULT_CSV}")
-
-
-if __name__ == "__main__":
-    main()

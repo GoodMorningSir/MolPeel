@@ -1,16 +1,30 @@
-# From the paper to the implementation
+# Receiver design and source code
 
-[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Configuration and code reference](../README.md#docs-reference)
+[README home](../README.md) › [Documentation index](../README.md#docs-index)
 
-**Many-to-One Molecular Communication: Moving Beyond X-Division Multiple Access** was accepted at IEEE INFOCOM 2027. The index below follows the paper's terminology. Line numbers refer to the source distributed with this guide. To share an immutable GitHub citation, open the source link, press `y` to pin that file to its commit and copy the resulting URL.
+**Many-to-One Molecular Communication: Moving Beyond X-Division Multiple Access** was accepted at IEEE INFOCOM 2027. The sections below connect each receiver operation to the implementation. Line numbers refer to the source distributed with this guide. To share an immutable GitHub citation, open the source link, press `y` to pin that file to its commit and copy the resulting URL.
 
 ## III. Receiver overview
+
+1. **Build the mixture.** Each `ChannelModel_Tx` frames and encodes its payload, then generates a concentration waveform. The example adds all waveforms on the same sample clock. [Build a mixture](build-mixture.md)
+2. **Acquire the first channel.** `SignalProcessor` isolates the initial preamble peaks. `StationaryProcessor` uses their spacing to estimate the symbol interval and fit the response to a single release. [Fit the first footprint](footprint.md)
+3. **Discover the overlapping packets.** `DynamicDecoder` compares joint bit hypotheses against the observed samples. Follow the three-transmitter example to see which residual reveals the third sender and which earlier decisions the receiver replays. [Follow the third arrival](joint-decoding.md)
+4. **Recover the payload.** The decoder returns a framed bit string for each discovered stream. Remove the validation prefix, crop to the expected coded length, and apply Viterbi decoding to recover the original information bits. [Decode a sensor recording](receiver.md)
+
+<p align="center">
+  <a href="assets/receiver-architecture.svg">
+    <img src="assets/receiver-architecture.svg" width="920" alt="Four implementation steps lead from per-sender waveforms to decoded payloads. Within DynamicDecoder, a persistent residual triggers channel discovery. A confirmed footprint lets the decoder replay overlapping bits.">
+  </a><br>
+  <em>MolPeel searches for new senders in the residual and uses their confirmed footprints to decode overlapping packets.</em>
+</p>
+
+The API guide lists the input and output types at each step. The configuration guides explain which parameters affect framing, estimation, and discovery. [Python types and API](python-api.md) · [Configuration tutorial](configuration.md) · [Full settings reference](settings-reference.md)
 
 A mixture enters at [cli.py L486, build_receiver](../molpeel/cli.py#L486). It acquires one channel. The loop at [dynamic_decoder.py L3805, decode](../molpeel/processing/dynamic_decoder.py#L3805) advances the streams, requests discovery and replays decisions as needed. [Follow an actual three-way recording](joint-decoding.md)
 
 ## IV-A. Footprint construction
 
-| Design in the paper | Where to read the implementation | What to inspect |
+| Receiver operation | Where to read the implementation | What to inspect |
 | --- | --- | --- |
 | Validation Prefix | [signal_utils.py L110, generate_preamble_bits](../molpeel/mcutils/signal_utils.py#L110) · [channel_model.py L258, frame construction](../molpeel/models/channel_model.py#L258) | The triangular preamble supplies timing evidence. A known verification sequence follows it ahead of the coded payload. |
 | First timing estimate | [signal_processor.py L42, process_signal](../molpeel/processing/signal_processor.py#L42) · [stationary_detector.py L1264, estimate_channel](../molpeel/processing/stationary_detector.py#L1264) | Compare the aligned observation used to fit amplitudes with the peaks used to propose timing. |
@@ -18,11 +32,11 @@ A mixture enters at [cli.py L486, build_receiver](../molpeel/cli.py#L486). It ac
 | Semi-Analytic Footprint Optimization | [channel_model.py L674, _objective_x2](../molpeel/models/channel_model.py#L674) · [L710, _golden_section_x2](../molpeel/models/channel_model.py#L710) · [L978, _train_keypoint_alternating](../molpeel/models/channel_model.py#L978) | For each decay location solve for the amplitude, score the prefix reconstruction, then refine the sample offset. |
 | Prefix-based footprint correction | [channel_model.py L387, learn_waveform_correction](../molpeel/models/channel_model.py#L387) · [cli.py L297, _learn_known_prefix_correction](../molpeel/cli.py#L297) | Fit the shared correction to systematic prefix error, constrain its norm and apply its learning rate. |
 
-Inspect a single fitted impulse using the [footprint tutorial](footprint.md). [E6](experiments/guide.md#e6-known-timing-footprint-diagnostic) quantifies the base and corrected fits when timing is known.
+Inspect a single fitted impulse using the [footprint tutorial](footprint.md). [E4](experiments/guide.md#e4) quantifies the base and corrected fits when timing is known.
 
 ## IV-B. Channel discovery
 
-| Design in the paper | Where to read the implementation | What is ranked or checked |
+| Receiver operation | Where to read the implementation | What is ranked or checked |
 | --- | --- | --- |
 | Discovery triggered by a residual | [dynamic_decoder.py L507, _detect_new_signal](../molpeel/processing/dynamic_decoder.py#L507) | Coding-consistent continuations of known channels produce competing residuals. |
 | Extension Prefilter | [dynamic_decoder.py L1215, _prefilter_new_signal_combinations](../molpeel/processing/dynamic_decoder.py#L1215) · [L1426, _learned_prefilter_scores](../molpeel/processing/dynamic_decoder.py#L1426) | Select which continuations warrant a full channel fit. A small search can pass directly through the prefilter. |
@@ -35,7 +49,7 @@ Use the [multi-transmitter examples](quickstart.md) with `--verbose`. Different 
 
 ## IV-C. Joint decoding
 
-| Design in the paper | Where to read the implementation | Observable result |
+| Receiver operation | Where to read the implementation | Observable result |
 | --- | --- | --- |
 | Footprint Management | [dynamic_decoder.py L30, ChannelPredictionItem](../molpeel/processing/dynamic_decoder.py#L30) · [L118, update_bit](../molpeel/processing/dynamic_decoder.py#L118) | Each stream's committed coded bits and predicted waveform on the observation clock. |
 | Coding-compatible extensions | [viterbi.py L201, hypothesis_extended_viterbi_decode](../molpeel/viterbi/viterbi.py#L201) | The allowed short continuations for the current coded prefix. |
@@ -43,11 +57,9 @@ Use the [multi-transmitter examples](quickstart.md) with `--verbose`. Different 
 | Anomaly Detection and Recovery | [anomaly_detector.py L115, detect](../molpeel/mcutils/anomaly_detector.py#L115) · [dynamic_decoder.py L3886, evidence accumulation](../molpeel/processing/dynamic_decoder.py#L3886) · [L392, restore_state](../molpeel/processing/dynamic_decoder.py#L392) · [L4015, replay](../molpeel/processing/dynamic_decoder.py#L4015) | Look for a run of improbable errors, a saved state and a replay after discovery. This checkpoint is internal to one packet decode. |
 | Recover the information payload | [decode_trace.py L42, packet decoding](../examples/decode_trace.py#L42) · [viterbi.py L72, viterbi_decode](../molpeel/viterbi/viterbi.py#L72) | Crop the coded portion to its packet boundary and read the decoded information bits. |
 
-## V–VI. Testbed and experiments
+## V. Evaluation
 
-The physical microfluidic acquisition in Section V supplies the context for the fitted simulator. The released channel shape is in [SimBase.py L97, ChannelModel](../molpeel/sim/SimBase.py#L97). The public experiments generate fresh mixtures from that model. The original measurement traces and historical trial records are maintained separately.
-
-To explore the Section VI questions about transmitter count, packet length, shared preambles and sensitivity, follow [E1–E5](experiments/guide.md). [E6](experiments/guide.md#e6-known-timing-footprint-diagnostic) isolates footprint error. The [original benchmark scripts](../benchmarks) supply the experimental grids and scoring. The [experiment guide](experiments/guide.md#command-line-parameters) distinguishes original runs from the smaller tutorial protocol and explains how to select cases and seeds.
+The [testbed guide](testbed.md) explains how to decode a recording or fit a physical channel. Current-model simulations use the channel shape in [SimBase.py L97](../molpeel/sim/SimBase.py#L97). Use the [experiment directory](experiments/protocols.md) to choose a protocol and the [scorer tutorial](experiments/scorers.md) to collect labeled candidates for E23 and E24.
 
 ## Citation
 
@@ -64,4 +76,4 @@ To explore the Section VI questions about transmitter count, packet length, shar
 
 ---
 
-[Back to configuration and code reference](../README.md#docs-reference) · [Documentation index](../README.md#docs-index) · [README home](../README.md)
+[Documentation index](../README.md#docs-index) · [README home](../README.md)

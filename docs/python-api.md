@@ -1,6 +1,6 @@
 # Python types and receiver API
 
-[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Configuration and code reference](../README.md#docs-reference)
+[README home](../README.md) › [Documentation index](../README.md#docs-index)
 
 Read this alongside the [mixture tutorial](build-mixture.md) or [recording tutorial](receiver.md). Import public classes through `import molpeel`. The assembly helper is available as `from molpeel.cli import build_receiver`.
 
@@ -51,4 +51,4 @@ def recover_payload(stream, payload_bits):
 
 ---
 
-[Back to configuration and code reference](../README.md#docs-reference) · [Documentation index](../README.md#docs-index) · [README home](../README.md)
+[Documentation index](../README.md#docs-index) · [README home](../README.md)

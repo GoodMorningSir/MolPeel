@@ -1,4 +1,12 @@
-"""Visualize timing-oracle channel templates against exact clean responses."""
+"""E4. Visualize timing-oracle channel templates against exact clean responses."""
+
+if __name__ == "__main__":
+    if __package__:
+        from .shared.catalog import run_numbered
+    else:
+        from shared.catalog import run_numbered
+
+    run_numbered("E4")
 
 import csv
 import random
@@ -15,7 +23,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import molpeel
-from benchmarks.runtime import output_dir
+from benchmarks.shared.worker_runtime import output_dir
 from molpeel.cli import (
     _build_oracle_channels,
     _prepare_oracle_received_signal,
@@ -286,12 +294,3 @@ def build_diagnostics(seed=SEED):
     plt.close(alignment_figure)
 
     return image_path, alignment_path, csv_path, metrics
-
-
-if __name__ == "__main__":
-    image_path, alignment_path, csv_path, metrics = build_diagnostics()
-    print(f"Image: {image_path}")
-    print(f"Alignment image: {alignment_path}")
-    print(f"Metrics: {csv_path}")
-    for row in metrics:
-        print(row)

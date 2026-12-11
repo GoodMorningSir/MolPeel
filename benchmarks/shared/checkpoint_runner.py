@@ -1,4 +1,4 @@
-"""Run or resume one of the six MolPeel simulation experiments."""
+"""Run or resume tutorial cases for E4, E6, E11–E13 and E17."""
 
 import argparse
 from collections import defaultdict
@@ -20,8 +20,10 @@ from tempfile import NamedTemporaryFile
 import traceback
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-IDS = ("E1", "E2", "E3", "E4", "E5", "E6")
+ROOT = HERE.parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+IDS = ("E6", "E11", "E17", "E12", "E13", "E4")
 
 
 def positive(text):
@@ -74,7 +76,7 @@ def resources(args):
 
 
 def run_one(case, seed, workers):
-    from trials import simulate
+    from benchmarks.shared.packet_trials import simulate
     try:
         return case["name"], seed, "done", simulate(case, seed, workers)
     except Exception:
@@ -85,7 +87,7 @@ def source_id():
     import molpeel
     package = Path(molpeel.__file__).parent
     digest = hashlib.sha256()
-    for path in (HERE / "run.py", HERE / "trials.py", *sorted(package.rglob("*.py"))):
+    for path in (Path(__file__), HERE / "packet_trials.py", HERE / "channel_model_trials.py", *sorted(package.rglob("*.py"))):
         name = path.relative_to(package) if path.is_relative_to(package) else path.name
         digest.update(str(name).encode() + b"\0" + path.read_bytes())
     return digest.hexdigest()
@@ -202,15 +204,15 @@ def execute(args, cases, server, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("experiment", choices=IDS)
-    parser.add_argument("--protocol", type=Path, default=HERE / "protocol.json", help="scientific conditions")
-    parser.add_argument("--server", type=Path, default=HERE / "server.json", help="CPU settings")
+    parser.add_argument("--protocol", type=Path, default=ROOT / "benchmarks" / "config" / "tutorial_cases.json", help="scientific conditions")
+    parser.add_argument("--server", type=Path, default=ROOT / "benchmarks" / "config" / "worker_settings.json", help="CPU settings")
     parser.add_argument("--workers", dest="trial_workers", type=positive, help="concurrent trials")
     parser.add_argument("--decoder-workers", type=positive, help="candidate workers per trial")
     parser.add_argument("--blas-threads", type=positive, help="numerical library threads per worker")
     parser.add_argument("--seed", type=int, default=7, help="first seed, shared across conditions")
     parser.add_argument("--trials", type=positive, default=1, help="consecutive seeds per condition")
     parser.add_argument("--case", action="append", help="select a named case, repeatable")
-    parser.add_argument("--out", type=Path, help="run directory (default results/E1, etc.)")
+    parser.add_argument("--out", type=Path, help="run directory (default results/E6, etc.)")
     parser.add_argument("--list", action="store_true", help="print the resolved cases and worker budget and exit")
     parser.add_argument("--resume", action="store_true", help="skip completed case/seed pairs and retry errors")
     args = parser.parse_args()
@@ -218,7 +220,7 @@ def main():
         if args.seed < 0 or args.seed + args.trials > 2 ** 32:
             raise ValueError("seeds must be in [0, 2^32)")
         server, cpus = resources(args)
-        from trials import resolve_cases
+        from benchmarks.shared.packet_trials import resolve_cases
         cases = resolve_cases(read_json(args.protocol), args.experiment)
         if args.case:
             unknown = set(args.case) - {c["name"] for c in cases}

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "MolPeel"
 version = "0.1.0"
-description = "Receiver and simulator for decoding overlapping molecular transmissions from a single concentration trace."
+description = "Many-to-one molecular communication framework for decoding overlapping transmissions from a single concentration trace."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

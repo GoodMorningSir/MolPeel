@@ -2668,14 +2668,14 @@ class DynamicDecoder:
     def _candidate_quality_key_static(
         quality,
         known_channel_count,
-        channel_mse=None,
+        channel_mse=None, *, scorer_mode=None,
     ):
         """Sort key for candidate prefix alignment quality."""
         if (
             known_channel_count
             >= Settings.RESIDUAL_REESTIMATE_KNOWN_CHANNELS_MIN
         ):
-            if Settings.RESIDUAL_CANDIDATE_SCORER_MODE == "vote":
+            if (scorer_mode or Settings.RESIDUAL_CANDIDATE_SCORER_MODE) == "vote":
                 vote = DynamicDecoder._candidate_vote_score_static(quality)
                 use_interval_filter = (
                     Settings.CHANNEL_ESTIMATION_EXTREMA_PAIRWISE_FILTER_ENABLED

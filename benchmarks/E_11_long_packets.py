@@ -1,9 +1,17 @@
-"""Evaluate decoding robustness as payload length increases.
+"""E11. Evaluate decoding robustness as payload length increases.
 
 This benchmark repeatedly launches the project entry point for a two-transmitter
 scenario while sweeping payload bit length. It measures whether both channels
 are recovered successfully and records encoded/decoded accuracy statistics.
 """
+
+if __name__ == "__main__":
+    if __package__:
+        from .shared.catalog import run_numbered
+    else:
+        from shared.catalog import run_numbered
+
+    run_numbered("E11")
 
 import subprocess
 import random
@@ -16,12 +24,12 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
-CLI_MODULE = "benchmarks.runtime"
+CLI_MODULE = "benchmarks.shared.worker_runtime"
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import molpeel
-from benchmarks.runtime import output_dir
+from benchmarks.shared.worker_runtime import output_dir
 import traceback
 
 times_per_length = 500
@@ -241,7 +249,3 @@ def main(first_seed=None, lengths=None, repetitions=times_per_length):
         writer.writerow([f"\n=== Overall Statistics ==="])
         writer.writerow([f"Total Success times: {total_success},  Total Fail times: {total_fail}  Overall Success Rate: {(total_success / total_tests * 100):.2f}%"])
         writer.writerow(overall_stats_row)
-
-
-if __name__ == '__main__':
-    main()

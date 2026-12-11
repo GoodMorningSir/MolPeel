@@ -1,9 +1,17 @@
-"""Benchmark sensitivity to transmitter-2 parameter perturbations.
+"""E13. Benchmark sensitivity to transmitter-2 parameter perturbations.
 
 This script evaluates one-at-a-time and grid-style perturbations applied to the
 second transmitter while keeping the first transmitter fixed. Results are
 written to summary and detailed CSV files.
 """
+
+if __name__ == "__main__":
+    if __package__:
+        from .shared.catalog import run_numbered
+    else:
+        from shared.catalog import run_numbered
+
+    run_numbered("E13")
 
 import subprocess
 import random
@@ -22,12 +30,12 @@ OFFSET_FIX_MARGIN = 14
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
-CLI_MODULE = "benchmarks.runtime"
+CLI_MODULE = "benchmarks.shared.worker_runtime"
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import molpeel
-from benchmarks.runtime import output_dir
+from benchmarks.shared.worker_runtime import output_dir
 import traceback
 
 times_per_test = 200
@@ -531,7 +539,3 @@ def main(configs=None, first_seed=None, repetitions=times_per_test, workers=MAX_
                     f"Overall Success Rate: {overall_success_rate:.2f}%"])
 
     print(f"\nAll results have been written to: {csv_path}")
-
-
-if __name__ == '__main__':
-    main()

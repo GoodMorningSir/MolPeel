@@ -1,10 +1,12 @@
 # Decode two, three and four transmitters
 
-[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Decode your first molecular signal](../README.md#readme-first-signal)
+[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Decode your first molecular signal](../README.md#readme-quick-start)
 
 Each example creates a single concentration series, discovers its channels and checks every recovered information bit against the sent payload. Run the commands from the checkout root. Python 3.10 or newer and a CPU are sufficient.
 
 ## Install
+
+On macOS or Linux, run these commands from the repository root.
 
 ```bash
 python -m venv .venv
@@ -12,7 +14,17 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
-In Windows PowerShell activate the environment with `.\.venv\Scripts\Activate.ps1`. Installing the checkout makes the same package available to the examples and experiment driver. To check the installation, run `python -c "from molpeel import __version__ as v; print(v)"`.
+On Windows, PowerShell can use the virtual environment's Python directly. After installation, use that same executable for the examples below or activate the environment for the session. Python creates the activation script when it creates the environment.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\Activate.ps1
+```
+
+Installing the checkout makes the same package available to the examples and experiment driver. To check the installation, run `python -c "from molpeel import __version__ as v; print(v)"`.
+
+From the checkout root, `python main.py` runs the built-in four-transmitter simulation. To supply your own payloads, timing and gain, follow [Quick Use](quick-use.md).
 
 ## Generate the observations
 
@@ -54,4 +66,4 @@ This checks package imports, receiver entry points, coding utilities and receive
 
 ---
 
-[Back to the first example](../README.md#readme-first-signal) · [Documentation index](../README.md#docs-index) · [README home](../README.md)
+[Back to the first example](../README.md#readme-quick-start) · [Documentation index](../README.md#docs-index) · [README home](../README.md)

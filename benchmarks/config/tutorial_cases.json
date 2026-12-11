@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "payload_bits": 16,
   "generator_size": 5,
   "lookahead": 3,
@@ -9,30 +10,30 @@
     {"interval": 24, "offset": 1469, "amplitude": 1.0}
   ],
   "experiments": {
-    "E1": [
+    "E6": [
       {"name": "two", "count": 2},
       {"name": "three", "count": 3},
       {"name": "four", "count": 4}
     ],
-    "E2": [
+    "E11": [
       {"name": "16-bits", "count": 2, "payload_bits": 16},
       {"name": "64-bits", "count": 2, "payload_bits": 64},
       {"name": "128-bits", "count": 2, "payload_bits": 128},
       {"name": "256-bits", "count": 2, "payload_bits": 256}
     ],
-    "E3": [
+    "E17": [
       {"name": "triangular", "count": 2, "preamble": "1101001"},
       {"name": "grouped", "count": 2, "preamble": "1111000"},
       {"name": "alternating", "count": 2, "preamble": "1010101"},
       {"name": "all-ones", "count": 2, "preamble": "1111111"}
     ],
-    "E4": [
+    "E12": [
       {"name": "14-at-30dB", "count": 1, "snr_db": 30},
       {"name": "14-at-20dB", "count": 1, "snr_db": 20},
       {"name": "21-at-30dB", "count": 1, "snr_db": 30, "overrides": {"1": {"interval": 21}}},
       {"name": "21-at-20dB", "count": 1, "snr_db": 20, "overrides": {"1": {"interval": 21}}}
     ],
-    "E5": [
+    "E13": [
       {"name": "baseline", "count": 2},
       {"name": "shorter-interval", "count": 2, "overrides": {"2": {"interval": 14}}},
       {"name": "longer-interval", "count": 2, "overrides": {"2": {"interval": 21}}},
@@ -41,7 +42,7 @@
       {"name": "weaker", "count": 2, "overrides": {"2": {"amplitude": 0.75}}},
       {"name": "stronger", "count": 2, "overrides": {"2": {"amplitude": 1.25}}}
     ],
-    "E6": [
+    "E4": [
       {"name": "two-known", "count": 2},
       {"name": "four-known", "count": 4}
     ]

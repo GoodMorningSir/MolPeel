@@ -1,6 +1,6 @@
 # Fit the first channel footprint
 
-[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](../README.md#readme-receiver)
+[README home](../README.md) › [Documentation index](../README.md#docs-index) › [Receiver walkthrough](implementation.md#iii-receiver-overview)
 
 A footprint is the concentration response to a single release on one channel. A receiver needs its timing and shape to predict a transmitter's contribution to a mixture. Start with the file made in [Build a mixed signal](build-mixture.md), or use the two-transmitter quick start and substitute `results/two.csv`.
 
@@ -30,8 +30,8 @@ With the tutorial mixture, the estimated interval should be **14 samples per cod
 3. `ChannelModel_Rx` fits a peak and a decay anchor. With the default alternating method it searches the decay location and refines the starting sample. A regularized correction uses the known validation prefix to reduce systematic template error.
 4. `build_receiver` returns a `DynamicDecoder` initialized with that channel. Its `yRx` array and the channel's `start_pos` share the aligned receiver clock.
 
-For a controlled check of this fit, [experiment E6](experiments/guide.md#e6-known-timing-footprint-diagnostic) supplies the timing and measures base and corrected template error against a clean one-release response. For the exact functions and source lines, see [Footprint construction](paper-to-code.md#iv-a-footprint-construction).
+For a controlled check of this fit, [experiment E4](experiments/guide.md#e4) supplies the timing and measures base and corrected template error against a clean one-release response. For the exact functions and source lines, see [Footprint construction](implementation.md#iv-a-footprint-construction).
 
 ---
 
-[Back to the receiver walkthrough](../README.md#readme-receiver) · [Documentation index](../README.md#docs-index) · [README home](../README.md)
+[Back to the receiver walkthrough](implementation.md#iii-receiver-overview) · [Documentation index](../README.md#docs-index) · [README home](../README.md)

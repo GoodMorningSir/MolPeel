@@ -522,7 +522,7 @@ def run(runtime_params=None, write_accuracy_csv=True):
     # In debug mode, use built-in sample data for quick local validation.
     if DEBUG:
         params = runtime_params if runtime_params is not None else get_run_params()
-        seed = params['seed'] if params.get('seed') is not None else 777626
+        seed = params['seed'] if params.get('seed') is not None else 42
         random.seed(seed)
         np.random.seed(seed)
         logger.log(f"[Main] Random seed set to {seed}")
@@ -530,7 +530,7 @@ def run(runtime_params=None, write_accuracy_csv=True):
         debug_transmitter_count = 4
         debug_bit_length = 20
         debug_intervals = [14, 17, 21, 24]
-        debug_offsets = [56, 859, 1406, 2057]
+        debug_offsets = [56, 859, 1406, 2051]
         debug_amplitudes = [1.0, 1.0, 1.0, 1.0]
         tran_data = {
             idx: random_bitstr(debug_bit_length)
@@ -546,8 +546,8 @@ def run(runtime_params=None, write_accuracy_csv=True):
         }
     else:
         print_stage("Loading runtime parameters")
-        # In non-debug mode, load experiment settings from CLI arguments.
-        params = runtime_params if runtime_params is not None else get_run_params()
+        # Apply the same CLI validation and seeding from both command-line entry points.
+        params = runtime_params if runtime_params is not None else _read_cli_params()
         seed = params['seed'] if params.get('seed') is not None else 0
         generator = _resolve_generator(params.get('generator'))
         chan_para = {}
@@ -742,8 +742,8 @@ def run(runtime_params=None, write_accuracy_csv=True):
     return list(tran_data.values()), chnl_pred_list, acc_rates, tx_count
 
 
-def main():
-    """Console entry point. Programmatic callers use run() for its result tuple."""
+def _read_cli_params():
+    """Load the command-line simulation and seed its random generators."""
     if len(sys.argv) == 1:
         get_run_params(["--help"])
     params = get_run_params()
@@ -753,7 +753,12 @@ def main():
     if params["seed"] is not None:
         random.seed(params["seed"])
         np.random.seed(params["seed"])
-    run(params)
+    return params
+
+
+def main():
+    """Console entry point. Programmatic callers use run() for its result tuple."""
+    run(_read_cli_params())
 
 
 if __name__ == "__main__":

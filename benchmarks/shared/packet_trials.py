@@ -33,8 +33,16 @@ def simulate(case, seed, decoder_workers):
             payload = "".join(random.choice("01") for _ in range(case["payload_bits"]))
             mixture += tx.transmit(payload)
             transmitters.append(tx)
-        if case["experiment"] == "E6":
+        if case["experiment"] == "E4":
             result = measure_templates(case, mixture, transmitters)
+        elif case["experiment"] == "E15":
+            from benchmarks.shared.channel_model_trials import perturbation_trial
+            result = perturbation_trial(case, mixture, transmitters, generator, seed)
+        elif case["experiment"] == "E19" and case["name"] == "known_interval_and_start":
+            from benchmarks.shared.channel_model_trials import joint_timing_oracle
+            streams, channels = joint_timing_oracle(case, mixture, generator)
+            result = score_packets(transmitters, generator, streams, channels,
+                                   {i: i for i in range(len(channels))}, 0, "known_timing")
         else:
             if case["snr_db"] is not None:
                 clean = mixture.raw_data
@@ -102,6 +110,14 @@ def measure_packets(case, mixture, transmitters, generator):
         channels = receiver.chnl_pred_list
         origin = len(observation) - len(receiver.yRx)
     matches = match_streams(case["transmitters"], channels, origin)
+    if channels and case["experiment"] == "E19" and case["name"] in ("known_interval", "known_start"):
+        from benchmarks.shared.channel_model_trials import single_timing_oracle
+        streams, channels = single_timing_oracle(case, observation, receiver, matches, transmitters, generator)
+        origin = 0
+    return score_packets(transmitters, generator, streams, channels, matches, origin, acquisition)
+
+
+def score_packets(transmitters, generator, streams, channels, matches, origin, acquisition):
     prefix_len = len(molpeel.generate_preamble_bits()) + len(molpeel.Settings.CHECK_CODE)
     rows = []
     for idx, tx in enumerate(transmitters):
@@ -131,7 +147,12 @@ def measure_packets(case, mixture, transmitters, generator):
 def resolve_cases(protocol, experiment):
     """Expand the compact JSON protocol and validate all selected conditions."""
     selected = []
-    for item in protocol["experiments"][experiment]:
+    group = experiment
+    if protocol.get("schema_version", 1) == 1:
+        # Earlier tutorial profiles used six local IDs.
+        group = {"E6": "E1", "E11": "E2", "E17": "E3", "E12": "E4",
+                 "E13": "E5", "E4": "E6"}[experiment]
+    for item in protocol["experiments"][group]:
         if not isinstance(item["name"], str) or not item["name"].strip():
             raise ValueError("each condition needs a nonempty name")
         count = item["count"]
@@ -164,8 +185,8 @@ def resolve_cases(protocol, experiment):
         if case["generator_size"] not in molpeel.Settings.GENERATOR_BANK:
             raise ValueError("generator_size must select a released generator")
         molpeel.validate_preamble_bits(case["preamble"])
-        if (experiment == "E4") != (case["snr_db"] is not None):
-            raise ValueError("E4 conditions require snr_db. The other experiments use simulator noise")
+        if (experiment == "E12") != (case["snr_db"] is not None):
+            raise ValueError("E12 conditions require snr_db. The other experiments use simulator noise")
         if case["snr_db"] is not None and not math.isfinite(case["snr_db"]):
             raise ValueError("snr_db must be finite")
         selected.append(case)
